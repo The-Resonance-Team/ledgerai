@@ -1,4 +1,4 @@
-FROM vllm/vllm-openai:v0.33.0
+FROM vllm/vllm-openai:v0.35.0
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
