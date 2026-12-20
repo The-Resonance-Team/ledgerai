@@ -58,19 +58,25 @@ ledgerai/
 ## Chạy nhanh
 
 ```bash
-# Cài môi trường
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python pandas openpyxl python-dateutil pydantic
+# Cài môi trường (Python 3.12 + deps + dev tools, dùng uv.lock)
+uv sync
+
+# Lint + test
+uv run ruff check .
+uv run pytest -q
 
 # Eval baseline trên holdout theo business
-.venv/bin/python eval/run_eval.py --data data/raw/train --out eval/run_holdout
+uv run python eval/run_eval.py --data data/raw/train --out eval/run_holdout
 
 # Chạy predict offline (chỉ router, không LLM)
-.venv/bin/python predict.py --data data/raw/train --result eval/predict_smoke --limit 20
+uv run python predict.py --data data/raw/train --result eval/predict_smoke --limit 20
 
 # Chạy predict mặc định (LLM + verifier, cần GPU + model)
-.venv/bin/python predict.py --data data/raw/train --result eval/predict_llm --use-llm
+uv run python predict.py --data data/raw/train --result eval/predict_llm --use-llm
 ```
+
+CI (GitHub Actions): `.github/workflows/ci.yml` chạy ruff + pytest trên mỗi
+PR/push main; `.github/workflows/codeql.yml` chạy CodeQL cho Python.
 
 ## Docker
 
