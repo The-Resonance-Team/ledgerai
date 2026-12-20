@@ -1,4 +1,12 @@
-.venv
+.venv*
+.git
+.github
+.pytest_cache
+.ruff_cache
+uv.lock
+tests
+docs
+**/.DS_Store
 dist
 eval/run_holdout_*
 eval/run_llm_*

@@ -11,7 +11,6 @@ import pandas as pd
 
 from .normalize import norm_col, parse_date, parse_number
 
-
 _SUPPORTED = {".csv", ".tsv", ".xlsx", ".xls", ".sqlite", ".db"}
 
 

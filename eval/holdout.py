@@ -6,11 +6,10 @@ business, never by question. Every fifth business (sorted) is held out.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 HOLDOUT_BUSINESSES = {"biz_105", "biz_110", "biz_115", "biz_120", "biz_125", "biz_130"}
-
-import os
 
 if os.environ.get("LEDGERAI_HOLDOUT"):
     HOLDOUT_BUSINESSES = {

@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from .loaders import Table, load_business
-from .normalize import norm_col, norm_key, parse_date, parse_hour, parse_number
+from .normalize import norm_key, parse_date, parse_hour, parse_number
 from .periods import Period, previous_period
 
 
@@ -108,7 +108,7 @@ def _drop_seen(df: pd.DataFrame, seen: set, columns: list[str]) -> pd.DataFrame:
     present = [column for column in columns if column in df.columns]
     if not present:
         return df
-    keys = list(zip(*(df[column].astype(str) for column in present)))
+    keys = list(zip(*(df[column].astype(str) for column in present), strict=True))
     mask = [key in seen for key in keys]
     seen.update(keys)
     if not any(mask):
@@ -222,7 +222,7 @@ class Dataset:
     price_history: dict = None  # type: ignore[assignment]
 
     @classmethod
-    def load(cls, biz_dir: Path) -> "Dataset":
+    def load(cls, biz_dir: Path) -> Dataset:
         tables = load_business(Path(biz_dir))
         ds = cls.from_tables(
             Path(biz_dir).name, tables, cls._parse_readme_factors(Path(biz_dir))
@@ -289,7 +289,7 @@ class Dataset:
         business_id: str,
         tables: list[Table],
         readme_factors: tuple[dict, dict] | None = None,
-    ) -> "Dataset":
+    ) -> Dataset:
         from .profile import infer_table_role, profile_table
 
         profiles = {id(t): profile_table(t) for t in tables}
@@ -336,7 +336,6 @@ class Dataset:
         purchase_tables = [
             t for t in tables if roles[id(t)] in {"purchases", "purchase_lines"}
         ]
-        conversion_tables = [t for t in tables if roles[id(t)] == "conversions"]
 
         conversions = cls._build_conversions(tables, profiles)
         if readme_factors:
@@ -808,7 +807,7 @@ class Dataset:
             candidates = [k for k in counts if len(k) > len(short) and short in k]
             if candidates:
                 parent[short] = max(candidates, key=lambda k: counts[k])
-        for raw_line, key in zip(lines, keys):
+        for raw_line, key in zip(lines, keys, strict=True):
             words = [w for w in norm_key(raw_line).split() if w[:1].isalpha()]
             initials = "".join(w[0] for w in words)
             if (
@@ -833,7 +832,7 @@ class Dataset:
         tickets["warranty"] = combined.str.contains("bao hanh")
         return tickets
 
-    def _repair_in_period(self, period) -> "pd.DataFrame":
+    def _repair_in_period(self, period) -> pd.DataFrame:
         df = self.repair_tickets
         if df is None or df.empty:
             return df
@@ -910,7 +909,7 @@ class Dataset:
         best_len = 0
         tickets = self.repair_tickets
         canon_of = (
-            dict(zip(tickets["line_key"], tickets["line_canon"]))
+            dict(zip(tickets["line_key"], tickets["line_canon"], strict=True))
             if "line_canon" in tickets.columns
             else {}
         )
@@ -1059,7 +1058,9 @@ class Dataset:
                         "ma phieu tra" in norm_cols or "ngay gio tra" in norm_cols
                     )
                     dates = df[date_col].map(parse_date)
-                    for oid, day in zip(df[norm_cols["ma hoa don"]].astype(str), dates):
+                    for oid, day in zip(
+                        df[norm_cols["ma hoa don"]].astype(str), dates, strict=True
+                    ):
                         if day is None:
                             continue
                         if is_return:
@@ -1071,6 +1072,7 @@ class Dataset:
                 for pid, name in zip(
                     df[norm_cols["ma hang hoa"]].astype(str),
                     df[norm_cols["ten goi"]].astype(str),
+                    strict=True,
                 ):
                     if pid.strip() and name.strip() and pid not in product_names:
                         product_names[pid] = name.strip()
@@ -1120,7 +1122,7 @@ class Dataset:
     def has_lot_data(self) -> bool:
         return self.lots is not None and not self.lots.empty
 
-    def _lot_remaining(self, as_of) -> "pd.DataFrame":
+    def _lot_remaining(self, as_of) -> pd.DataFrame:
         """Lots with remaining quantity at `as_of` (future moves ignored)."""
         lots = self.lots
         if lots is None or lots.empty:
@@ -1500,7 +1502,7 @@ class Dataset:
             dates = _to_date(df[date_col])
             prices = _to_num(df[price_col])
             for pid, day, price in zip(
-                df[pid_col].astype(str).str.strip(), dates, prices
+                df[pid_col].astype(str).str.strip(), dates, prices, strict=True
             ):
                 if not pid or not _is_date(day) or pd.isna(price):
                     continue
@@ -2172,7 +2174,9 @@ class Dataset:
                 # that still look unconverted (base == quantity).
                 product_key = out["product"].map(norm_key)
                 unit_key = out["unit"].map(norm_key)
-                combos = pd.Series(list(zip(product_key, unit_key)), index=out.index)
+                combos = pd.Series(
+                    list(zip(product_key, unit_key, strict=True)), index=out.index
+                )
                 multipliers = combos.map(factors)
                 if "product_id" in out.columns:
                     missing = multipliers.isna()
@@ -2182,7 +2186,7 @@ class Dataset:
                             lambda value: f"#{norm_key(value)}" if value else ""
                         )
                         id_combos = pd.Series(
-                            list(zip(id_key, unit_key[missing])),
+                            list(zip(id_key, unit_key[missing], strict=True)),
                             index=out.index[missing],
                         )
                         multipliers.loc[missing] = id_combos.map(factors)
@@ -2368,7 +2372,7 @@ class Dataset:
                 )
                 if id_col is not None and id_col in df.columns:
                     for cid, raw_gender in zip(
-                        df[id_col].astype(str), df[gender_col].astype(str)
+                        df[id_col].astype(str), df[gender_col].astype(str), strict=True
                     ):
                         gender = norm_key(raw_gender)
                         if gender in cls.GENDER_VALUES and cid.strip():
@@ -2510,7 +2514,7 @@ class Dataset:
                 }
             ]
             condition_col = None
-            for key, col in norm_cols.items():
+            for _key, col in norm_cols.items():
                 series = df[col].astype(str)
                 nonblank = {
                     norm_key(value) for value in series[series.str.strip() != ""]
@@ -2782,7 +2786,7 @@ class Dataset:
         best = max(counts, key=lambda w: (len(w), len(counts[w])))
         return counts[best]
 
-    def lines_for_names(self, period, names: list[str] | set[str]) -> "pd.DataFrame":
+    def lines_for_names(self, period, names: list[str] | set[str]) -> pd.DataFrame:
         df = self.filtered_lines(period)
         if df.empty or not names:
             return df.iloc[0:0]
@@ -3142,7 +3146,9 @@ class Dataset:
             return None
         costs = {
             norm_key(product): float(cost)
-            for product, cost in zip(self.products["product"], self.products["cost"])
+            for product, cost in zip(
+                self.products["product"], self.products["cost"], strict=True
+            )
             if cost and float(cost) > 0
         }
         total = 0.0
@@ -3543,7 +3549,9 @@ class Dataset:
         else:
             master_units: dict[str, str] = {}
             if not self.products.empty and "unit" in self.products.columns:
-                for name, unit in zip(self.products["product"], self.products["unit"]):
+                for name, unit in zip(
+                    self.products["product"], self.products["unit"], strict=True
+                ):
                     key = norm_key(name)
                     if key and key not in master_units:
                         master_units[key] = unit
@@ -4157,7 +4165,9 @@ class Dataset:
             rounded = (k[bulk] + 0.5).astype(int)
             counts: dict[tuple[str, int], int] = {}
             modes: dict[str, int] = {}
-            for name, value in zip(df.loc[bulk, "product"], rounded):
+            for name, value in zip(
+                df.loc[bulk, "product"], rounded, strict=True
+            ):
                 key = norm_key(name)
                 counts[(key, value)] = counts.get((key, value), 0) + 1
                 if counts[(key, value)] >= 3 and (

@@ -15,12 +15,13 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "eval"))
 
 from holdout import split_businesses  # noqa: E402
+
 from ledgerai.dataset import Dataset  # noqa: E402
 from ledgerai.llm import GemmaEngine  # noqa: E402
 from ledgerai.pipeline import BaselineRouter  # noqa: E402
 from ledgerai.planner import build_prompt, execute_plan, parse_plan  # noqa: E402
-from ledgerai.verifier import llm_eligible, verify_plan  # noqa: E402
 from ledgerai.scoring import compare, load_jsonl, penalized_accuracy  # noqa: E402
+from ledgerai.verifier import llm_eligible, verify_plan  # noqa: E402
 
 
 def main() -> None:

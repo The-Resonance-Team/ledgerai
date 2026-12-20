@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from .normalize import norm_key, strip_diacritics
+from .normalize import strip_diacritics
 
 
 @dataclass(frozen=True)

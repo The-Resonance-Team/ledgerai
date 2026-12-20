@@ -12,9 +12,12 @@ models/
 # Python
 __pycache__/
 *.pyc
-.venv/
+.venv*/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
 # Env / secrets
 .env

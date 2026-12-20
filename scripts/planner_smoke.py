@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 import time
 from datetime import date
@@ -51,13 +50,11 @@ def main() -> None:
         as_of = date.fromisoformat(q["as_of_date"])
         answer = router.answer(q["question"], as_of, ds)
         source = "router"
-        thinking = ""
         if answer.type == "abstain":
             t1 = time.time()
             gen = engine.chat(build_prompt(q["question"], as_of, ds))
             elapsed = time.time() - t1
             plan = parse_plan(gen.text)
-            thinking = gen.text[:500].replace("\n", " ")
             if plan:
                 answer = execute_plan(plan, as_of, ds)
             print(f"[{elapsed:.1f}s] {q['question'][:70]}", flush=True)

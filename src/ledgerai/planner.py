@@ -7,10 +7,8 @@ import re
 from datetime import date
 
 from .dataset import Dataset
-from .normalize import norm_key
 from .periods import Period, resolve_period
 from .pipeline import Answer
-
 
 _SYSTEM = """Bạn là chuyên gia phân tích dữ liệu cho hộ kinh doanh Việt Nam.
 Nhiệm vụ: chọn một phép tính trên dữ liệu đã cho. Chỉ trả về JSON, không giải thích.

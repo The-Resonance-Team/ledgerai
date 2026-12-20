@@ -9,7 +9,6 @@ from .dataset import Dataset
 from .normalize import norm_key
 from .periods import Period, resolve_period
 
-
 _PERIOD_METRICS = {
     "revenue",
     "order_count",

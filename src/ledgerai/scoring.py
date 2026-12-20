@@ -46,7 +46,7 @@ def _list_ok(pred: object, gold: object, aliases: list) -> bool:
     if len(pred) != len(gold):
         return False
     alias_lists = aliases if isinstance(aliases, list) else []
-    for idx, (p, g) in enumerate(zip(pred, gold)):
+    for idx, (p, g) in enumerate(zip(pred, gold, strict=True)):
         row_aliases = alias_lists[idx] if idx < len(alias_lists) else []
         if isinstance(g, (int, float)) and not isinstance(g, bool):
             pn = _as_number(p)
