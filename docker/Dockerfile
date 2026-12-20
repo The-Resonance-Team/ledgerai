@@ -9,10 +9,9 @@ WORKDIR /code
 RUN mkdir -p /code/eval
 
 # Data-processing dependencies; vLLM and torch come from the base image.
-RUN pip install --no-cache-dir \
-    pandas==2.2.3 \
-    openpyxl==3.1.5 \
-    python-dateutil==2.9.0.post0
+# Pins live in docker/requirements.txt (mirrors pyproject.toml).
+COPY docker/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY src/ /code/src/
 COPY eval/run_eval.py /code/eval/run_eval.py
